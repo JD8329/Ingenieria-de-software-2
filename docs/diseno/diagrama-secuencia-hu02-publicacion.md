@@ -22,10 +22,8 @@ sequenceDiagram
     activate Filtro
     alt token ausente o inválido
         Filtro-->>Agricultor: 401 Unauthorized
-        deactivate Filtro
     else token válido
         Filtro->>Controller: Solicitud autenticada con subject
-        deactivate Filtro
         activate Controller
         Note over Controller: @Valid valida el cuerpo antes de invocar el servicio
         alt cuerpo inválido
@@ -74,4 +72,5 @@ sequenceDiagram
         end
         deactivate Controller
     end
+    deactivate Filtro
 ```

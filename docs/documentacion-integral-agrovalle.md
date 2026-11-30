@@ -496,7 +496,7 @@ el alcance de cada iteración.
 
 ### 4.1 Tecnologías y alcance
 
-El backend implementa una API REST con Java 17, Spring Boot 4.1.1, Spring MVC,
+El backend implementa una API REST con Java 17, Spring Boot 3.5.16, Spring MVC,
 Spring Security, OAuth2 Resource Server, Spring Data JPA, Bean Validation y
 PostgreSQL. H2 se utiliza para las pruebas.
 
