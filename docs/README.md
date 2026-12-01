@@ -46,6 +46,7 @@ tenían cuando se redactaron.
 
 - [Evidencia TDD de sesión 8](evidencias/tdd-sesion-8.md)
 - [Taller de integración continua de la Sesión 10](sesion-10-integracion-continua.md)
+- [Configuración de despliegue continuo y smoke test de staging](staging-preproduccion.md)
 - [Verificación técnica del Segundo Corte](entrega-segundo-corte.md): snapshot documental del corte; consultar el backlog y los PR para el estado posterior.
 
 ## Entornos

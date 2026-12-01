@@ -92,7 +92,7 @@ casos oculten la variabilidad.
 | JaCoCo | El workflow ejecuta `jacoco:check@check-coverage`; el DoD exige al menos 60 % en instrucciones, ramas y líneas. La revisión técnica del Segundo Corte registra 95,4 % de instrucciones, 80,6 % de ramas y 95,8 % de líneas para un commit histórico específico. | Son umbrales y una captura histórica, no la cobertura final del commit actual. Ejecutar el workflow sobre el commit a entregar y guardar el reporte. |
 | Checkstyle | `.github/workflows/ci.yml` ejecuta `checkstyle:check`. | El repositorio no consolida una tasa histórica de errores por sprint; informar el resultado del run concreto. |
 | CI | El workflow contiene un job `build-and-test` con Checkstyle, JUnit y JaCoCo. La consulta de checks de PR #20, #21 y #35 informó éxito; para #24 y #25 informó fallos. | No hay un denominador de todas las ejecuciones en este documento, así que no se afirma una tasa de éxito del 100 %. Revisar los runs antes de presentar. |
-| CD / staging | `.github/workflows/ci.yml` incluye `deploy-staging`, condicionado a CI exitoso en `main` y a `STAGING_DEPLOY_ENABLED=true`; el job usa `RENDER_DEPLOY_HOOK_URL`. | La configuración externa de Render, su hook y el primer deploy aún no están verificados. `STAGING_DB_URL` no se inyecta en el runtime. |
+| CD / staging | `.github/workflows/cd.yml` espera el CI exitoso de `main`, invoca `RENDER_DEPLOY_HOOK_URL` y prueba HTTP 200 en `STAGING_BASE_URL/api/v1/productos`. | Workflow y smoke test versionados; Render, hook, URL pública y primera respuesta HTTP 200 aún requieren configuración y verificación externa. `STAGING_DB_URL` no se inyecta en el runtime. |
 
 ## 6. Evidencia pendiente para cerrar el informe
 

@@ -7,11 +7,13 @@ con la base `agrovalle_staging`. El usuario confirmó que creó la base, guardó
 `STAGING_DB_URL` como secreto de Actions y obtuvo `agrovalle_staging` al ejecutar
 `SELECT current_database();`.
 
-El repositorio ya contiene un Dockerfile, un Blueprint de Render y un job de
-despliegue condicionado en GitHub Actions. Aún falta crear/sincronizar el
-servicio externo en Render, configurar allí las variables de entorno y guardar
-el deploy hook en GitHub. Por ello, todavía no se afirma que la aplicación esté
-desplegada ni que el endpoint de salud responda.
+El repositorio contiene un Dockerfile, un Blueprint de Render, un workflow de CI
+(`.github/workflows/ci.yml`) y un workflow separado de CD
+(`.github/workflows/cd.yml`). El CD se activa únicamente después de que CI
+termine correctamente para un push a `main`; solicita el despliegue a Render y
+espera hasta seis minutos por HTTP 200 en `/api/v1/productos`. El servicio
+externo, sus variables y el primer resultado HTTP 200 todavía no están
+verificados, así que no se afirma que la aplicación ya esté publicada.
 
 ## Esquema que usará la aplicación
 
@@ -50,14 +52,17 @@ Después de integrar estos cambios en `main`:
 5. En la configuración del servicio Render, crea un **Deploy Hook**. En GitHub,
    abre **Settings → Secrets and variables → Actions → New repository secret**
    y guarda su URL como `RENDER_DEPLOY_HOOK_URL`.
-6. Después de verificar que el servicio, las variables y el hook están listos,
-   crea la variable de repositorio `STAGING_DEPLOY_ENABLED` con valor `true` en
-   **Settings → Secrets and variables → Actions → Variables**. Mientras no esté
-   habilitada, el job de despliegue queda omitido.
-7. Tras un push a `main`, confirma que `build-and-test` finalice correctamente,
-   que `deploy-staging` invoque el hook y que Render muestre el nuevo deploy
-   como exitoso. Verifica el health check `GET /api/v1/productos` en la URL
-   pública del servicio. Los Pull Requests no despliegan.
+6. En **Settings → Secrets and variables → Actions → Variables**, crea estas
+   variables de repositorio:
+   - `STAGING_DEPLOY_ENABLED` con valor `true`.
+   - `STAGING_BASE_URL` con el dominio HTTPS público del servicio, por ejemplo
+     `https://agrovalle-staging.onrender.com` (sin incluir la ruta de API).
+7. El siguiente push a `main` que pase CI activará `.github/workflows/cd.yml`.
+   Este workflow invoca el Deploy Hook y comprueba, con reintentos, que
+   `GET /api/v1/productos` responda HTTP 200 en `STAGING_BASE_URL`. Los Pull
+   Requests no despliegan. El resultado exitoso del smoke test es la evidencia
+   automatizada de disponibilidad HTTP; confirma también en Render que el
+   deployment terminó correctamente.
 
 El valor de la URL JDBC no debe copiarse a documentos, capturas, commits o
 conversaciones. No se imprimen secretos en Actions.
@@ -71,17 +76,20 @@ conversaciones. No se imprimen secretos en Actions.
 - `RENDER_DEPLOY_HOOK_URL` es el secreto que usa Actions para pedirle a Render
   un despliegue. Su URL autoriza a disparar el deploy, así que no debe
   publicarse.
+- `STAGING_BASE_URL` es una variable de repositorio de Actions con el origen
+  HTTPS público del servicio. El workflow de CD la usa para verificar HTTP 200
+  en el endpoint público de productos.
 - `JWT_SECRET` lo genera y guarda Render para la aplicación. La variable
   `STAGING_DEPLOY_ENABLED` no es un secreto; es el interruptor de activación del
-  job.
+  despliegue.
 
 ## Lista de verificación
 
 - [x] Base `agrovalle_staging` creada en Neon y conexión confirmada por el usuario.
 - [x] Esquema acordado: entidades JPA actuales; no ejecutar el DDL académico.
 - [x] Secreto `STAGING_DB_URL` creado por el usuario en GitHub Actions.
-- [x] Dockerfile, Blueprint y deploy job agregados al repositorio.
+- [x] Dockerfile, Blueprint, workflow de CD y smoke test HTTP agregados al repositorio.
 - [ ] Blueprint sincronizado y servicio `agrovalle-staging` creado en Render.
 - [ ] Variables de conexión configuradas en Render.
-- [ ] Secreto `RENDER_DEPLOY_HOOK_URL` y variable `STAGING_DEPLOY_ENABLED=true` creados.
-- [ ] Primer deploy exitoso y endpoint de salud verificado.
+- [ ] Secreto `RENDER_DEPLOY_HOOK_URL` y variables `STAGING_DEPLOY_ENABLED=true` y `STAGING_BASE_URL` creados.
+- [ ] Primer deploy exitoso y smoke test HTTP 200 verificado.
