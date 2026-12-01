@@ -22,12 +22,14 @@ referencia y no representa una migración compatible con las entidades actuales.
   contraseña en las variables privadas del servicio Render.
 - Usar el esquema JPA existente con `ddl-auto=update` en staging. No ejecutar
   `schema.sql` ni combinar ambos modelos.
-- Desactivar el auto-deploy de Render por commit. GitHub Actions puede invocar
-  el deploy hook únicamente después de que `build-and-test` pase en un push a
-  `main` y cuando `STAGING_DEPLOY_ENABLED=true`.
-- Mantener `STAGING_DB_URL` y `RENDER_DEPLOY_HOOK_URL` como secretos de Actions;
-  la aplicación recibe sus variables de runtime directamente en Render. El JWT
-  se genera en Render.
+- Desactivar el auto-deploy de Render por commit. El workflow `.github/workflows/cd.yml`
+  invoca el deploy hook únicamente después de que el workflow CI pase en un
+  push a `main` y cuando `STAGING_DEPLOY_ENABLED=true`; luego verifica HTTP 200
+  en el endpoint público de productos.
+- Guardar `RENDER_DEPLOY_HOOK_URL` como secreto de Actions y
+  `STAGING_BASE_URL` como variable del repositorio para el smoke test. La
+  aplicación recibe sus variables de runtime directamente en Render. El JWT
+  se genera en Render; `STAGING_DB_URL` no se consume en este flujo.
 
 ## Alternativas consideradas
 
@@ -38,13 +40,15 @@ referencia y no representa una migración compatible con las entidades actuales.
 ## Consecuencias y estado
 
 - La configuración de aplicación y CI está versionada; el servicio Render,
-  sus variables y el deploy hook todavía deben configurarse en los paneles.
-- No se afirma un despliegue exitoso hasta verificar un run real y el health
-  check `GET /api/v1/productos`.
+  sus variables, el deploy hook y el smoke test HTTP todavía deben configurarse
+  y verificarse en los paneles y en un run real.
+- No se afirma un despliegue exitoso hasta que CD verifique HTTP 200 en
+  `GET /api/v1/productos`.
 - `ddl-auto=update` facilita inicializar staging, pero no es un sistema de
   migraciones; no debe considerarse adecuado para migraciones de producción.
 - La integración de correo requiere configurar por separado un SMTP válido.
-- El deploy job queda omitido hasta habilitar `STAGING_DEPLOY_ENABLED` en GitHub.
+- El deploy job queda omitido hasta habilitar `STAGING_DEPLOY_ENABLED` y
+  configurar `RENDER_DEPLOY_HOOK_URL` y `STAGING_BASE_URL` en GitHub.
 
 ## Referencias
 

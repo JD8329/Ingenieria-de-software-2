@@ -259,11 +259,11 @@ Los componentes representan las clases y paquetes del backend. La base
 PostgreSQL es configurable; staging se conecta a Neon mediante variables
 privadas del servicio Render.
 
-## 7. Despliegue: CI y staging en preparación
+## 7. Despliegue: CI, CD y staging en preparación
 
-El workflow y el Blueprint están versionados. Las flechas hacia Render y Neon
-representan la topología prevista; el servicio externo y un deploy exitoso aún
-no se han verificado.
+Los workflows de CI y CD y el Blueprint están versionados. Las flechas hacia
+Render y Neon representan la topología prevista; el servicio externo y un
+deploy exitoso aún no se han verificado.
 
 ```mermaid
 flowchart LR
@@ -277,12 +277,16 @@ flowchart LR
 
     subgraph GitHub["GitHub · configuración versionada"]
         Repo["Repositorio AgroValle Connect"]
-        Workflow[".github/workflows/ci.yml<br/>Checkstyle · JUnit · JaCoCo"]
+        CI[".github/workflows/ci.yml<br/>Checkstyle · JUnit · JaCoCo"]
         Runner["GitHub Actions<br/>Ubuntu · Java 17"]
-        DeployJob["deploy-staging<br/>push a main + CI exitoso<br/>STAGING_DEPLOY_ENABLED=true"]
-        Repo -->|"Pull Request / push"| Workflow
-        Workflow --> Runner
-        Runner -->|"needs: build-and-test"| DeployJob
+        CD[".github/workflows/cd.yml<br/>workflow_run: CI exitoso en main"]
+        DeployJob["deploy-staging<br/>STAGING_DEPLOY_ENABLED=true"]
+        SmokeTest["Smoke test<br/>GET /api/v1/productos = HTTP 200"]
+        Repo -->|"Pull Request / push"| CI
+        CI --> Runner
+        Runner -->|"push a main, conclusión success"| CD
+        CD --> DeployJob
+        DeployJob --> SmokeTest
     end
 
     subgraph Staging["Staging · configuración externa pendiente"]
@@ -292,12 +296,14 @@ flowchart LR
     end
 
     DeployJob -->|"POST a RENDER_DEPLOY_HOOK_URL"| Render
+    SmokeTest -->|"GET STAGING_BASE_URL/api/v1/productos"| Render
 ```
 
 `STAGING_DB_URL` no se copia automáticamente desde GitHub a Render ni es
-consumido por el deploy job: el runtime obtiene conexión desde las variables
+consumido por el workflow de CD: el runtime obtiene conexión desde las variables
 privadas configuradas en Render. `render.yaml` desactiva los despliegues por
-commit para que el hook sea el disparador del CD. El estado y los pasos
+commit para que el hook sea el disparador del CD. El smoke test necesita la
+variable `STAGING_BASE_URL`. El estado y los pasos
 pendientes están en el [ADR-001](../architecture-decisions/ADR-001-despliegue-staging-paas.md)
 y la [guía de staging](../staging-preproduccion.md).
 

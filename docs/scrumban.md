@@ -53,12 +53,13 @@ El job de CI actualmente se identifica como `CI / build-and-test`; ejecuta
 Checkstyle, JUnit y `jacoco:check@check-coverage`. JaCoCo exige al menos 60 % en
 instrucciones, ramas y líneas.
 
-El workflow también contiene `deploy-staging`: depende de `build-and-test` y
-solo puede correr en un push a `main` cuando la variable de repositorio
-`STAGING_DEPLOY_ENABLED` vale `true`. El job llama el deploy hook de Render,
-guardado como `RENDER_DEPLOY_HOOK_URL`. Los Pull Requests y los pushes a otras
-ramas no despliegan. La variable debe habilitarse después de crear el servicio y
-configurar sus secretos en Render.
+El despliegue está separado en [`.github/workflows/cd.yml`](../.github/workflows/cd.yml):
+se inicia cuando finaliza correctamente el workflow CI para un push a `main`,
+invoca el deploy hook de Render (`RENDER_DEPLOY_HOOK_URL`) y espera HTTP 200 en
+`STAGING_BASE_URL/api/v1/productos`. Requiere que la variable
+`STAGING_DEPLOY_ENABLED` sea `true` y que el servicio, hook y URL pública estén
+configurados. Los Pull Requests no despliegan. Mientras esos datos externos
+falten, el job se omite de forma intencional.
 
 ## Evidencia para la entrega
 
@@ -72,7 +73,7 @@ Antes de entregar, el equipo debe guardar capturas que muestren:
 Las capturas y la URL del tablero se deben agregar al PDF de entrega institucional;
 su ausencia en el repositorio no se reemplaza por afirmaciones documentales.
 
-La configuración de base de datos de staging se documenta en
+La configuración de base de datos y el smoke test de staging se documentan en
 [Base de datos staging / preproducción](staging-preproduccion.md). El secreto
-`STAGING_DB_URL` no se copia automáticamente a Render y no lo consume el deploy
-job; el runtime se conecta con las variables privadas configuradas en Render.
+`STAGING_DB_URL` no se copia automáticamente a Render ni lo consume el workflow
+de CD; el runtime se conecta con las variables privadas configuradas en Render.
