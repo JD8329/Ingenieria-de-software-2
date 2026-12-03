@@ -14,7 +14,7 @@ FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-COPY --from=build /workspace/target/agrovalle-connect-0.0.3-SNAPSHOT.jar app.jar
+COPY --from=build /workspace/target/agrovalle-connect-*.jar app.jar
 
 EXPOSE 8080
 
